@@ -26,10 +26,10 @@ button:disabled{opacity:.5}
 <h1>Værtshushjulet</h1>
 <div class="wrap"><canvas id="c"></canvas><div class="pin"></div></div>
 <button id="b">SPIN</button>
-<div id="res">Spin og bestil!</div>
+<div id="res">Spin og bestil til alle 4!</div>
 <script>
 {
-const items=["1 øl","Flügel","4 øl","Jägermeister","Fadøl","Tequila shot","Du slap!","Gammel Dansk","2 øl","Fisk","4 øl","Små grønne","Fernet Branca","3 øl","Sambuca","Jägerbomb","4 øl","Arnbitter","Fadøl","Øl + shot","En omgang til bordet"];
+const items=["4 øl","4 Flügel","4 øl","4 Jägermeister","4 fadøl","4 tequila","Du slap!","4 Gammel Dansk","8 øl","4 Fisk","4 øl","4 Små grønne","4 Fernet Branca","8 fadøl","4 Sambuca","4 Jägerbomb","4 øl","4 Arnbitter","4 fadøl","4 øl + 4 shots","12 øl"];
 const cols=["#c8371e","#f5b70a","#2f6b3a"];
 const c=document.getElementById("c"),x=c.getContext("2d"),b=document.getElementById("b"),res=document.getElementById("res");
 const n=items.length,seg=2*Math.PI/n;let rot=0,spinning=false;
