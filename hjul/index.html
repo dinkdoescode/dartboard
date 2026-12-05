@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Værtshushjulet</title>
+<style>
+/* VOICE: kort, sjov, ingen dikkedarer
+   IDEA: lykkehjul på et værtshus
+   PICTURE: selve hjulet, stort
+   COLOUR: mørkt træ, ølgul, rød
+   TYPE: systemfont, fed */
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#1d140d;color:#fff4dc;font:16px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:18px;padding:20px 12px 32px}
+h1{margin:4px 0 0;font-size:28px}
+.wrap{position:relative;width:min(92vw,440px);aspect-ratio:1}
+canvas{width:100%;height:100%;display:block}
+.pin{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #fff4dc;filter:drop-shadow(0 2px 2px #0008)}
+button{font:inherit;font-weight:800;font-size:22px;padding:14px 48px;border:0;border-radius:999px;background:#f5b70a;color:#1d140d;min-height:56px;cursor:pointer}
+button:disabled{opacity:.5}
+#res{font-size:26px;font-weight:800;text-align:center;min-height:2.6em;color:#f5b70a}
+</style>
+</head>
+<body>
+<h1>Værtshushjulet</h1>
+<div class="wrap"><canvas id="c"></canvas><div class="pin"></div></div>
+<button id="b">SPIN</button>
+<div id="res">Spin og bestil!</div>
+<script>
+{
+const items=["1 øl","Flügel","2 øl","Jägermeister","Gammel Dansk","1 øl","Tequila shot","Fisk","3 øl","Små grønne","Sambuca","Jägerbomb","Arnbitter","Øl + shot","Fernet Branca","En omgang til bordet"];
+const cols=["#c8371e","#f5b70a","#2f6b3a","#3a2414"];
+const c=document.getElementById("c"),x=c.getContext("2d"),b=document.getElementById("b"),res=document.getElementById("res");
+const n=items.length,seg=2*Math.PI/n;let rot=0,spinning=false;
+function draw(){
+  const s=c.clientWidth*devicePixelRatio;c.width=c.height=s;const r=s/2;
+  x.clearRect(0,0,s,s);x.save();x.translate(r,r);x.rotate(rot);
+  for(let i=0;i<n;i++){
+    x.beginPath();x.moveTo(0,0);x.arc(0,0,r-4,i*seg,(i+1)*seg);x.closePath();
+    x.fillStyle=cols[i%cols.length];x.fill();x.strokeStyle="#1d140d";x.lineWidth=3;x.stroke();
+    x.save();x.rotate(i*seg+seg/2);x.textAlign="right";x.textBaseline="middle";
+    x.fillStyle=cols[i%cols.length]==="#f5b70a"?"#1d140d":"#fff4dc";
+    x.font="bold "+Math.round(s/28)+"px system-ui,sans-serif";
+    x.fillText(items[i],r-18,0);x.restore();
+  }
+  x.beginPath();x.arc(0,0,r*.08,0,2*Math.PI);x.fillStyle="#fff4dc";x.fill();
+  x.restore();
+}
+function spin(){
+  if(spinning)return;spinning=true;b.disabled=true;res.textContent="…";
+  const start=rot,extra=(6+Math.random()*4)*2*Math.PI+Math.random()*2*Math.PI,dur=4500,t0=performance.now();
+  function step(t){
+    const p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,4);
+    rot=start+extra*e;draw();
+    if(p<1)requestAnimationFrame(step);
+    else{
+      spinning=false;b.disabled=false;
+      // Pilen står øverst (-90°). Find feltet under den.
+      const a=((-Math.PI/2-rot)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+      res.textContent="Bestil: "+items[Math.floor(a/seg)]+"!";
+    }
+  }
+  requestAnimationFrame(step);
+}
+b.addEventListener("click",spin);c.addEventListener("click",spin);
+const ro=new ResizeObserver(draw);ro.observe(c);
+}
+</script>
+</body>
+</html>
